@@ -25,6 +25,28 @@ A high-converting, responsive Next.js web application featuring the 16-Week H.E.
 - **Icons**: [Lucide React](https://lucide.dev/)
 - **Language**: [TypeScript](https://www.typescriptlang.org/)
 
+## 📂 Project Structure
+
+```text
+├── public/                # Static assets, testimonials, and CRM tracking scripts
+│   ├── Testi_Images/      # Transformation and case study imagery
+│   └── crm-lead-tracker.js# Lead capture & analytics tracking
+├── src/
+│   ├── app/               # Next.js App Router pages (Home, Thank You flow)
+│   │   ├── globals.css    # Global Tailwind CSS configurations
+│   │   ├── layout.tsx     # Root layout with fonts & metadata
+│   │   └── page.tsx       # Landing page structure
+│   └── components/        # Modular UI and conversion components
+│       ├── BookingModal.tsx
+│       ├── Curriculum16WeeksSection.tsx
+│       ├── HealSystemSection.tsx
+│       └── HeroSection.tsx
+```
+
+## 🔗 Lead Tracking & Integrations
+
+- **Client CRM Integration**: Pre-wired with `crm-lead-tracker.js` for automated lead capture on form submission and booking modal completions.
+
 ## 🏁 Getting Started
 
 First, install dependencies:
