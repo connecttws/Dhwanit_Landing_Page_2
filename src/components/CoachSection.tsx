@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { CalendarCheck, Award } from "lucide-react";
 
@@ -9,26 +10,34 @@ interface CoachSectionProps {
 
 export default function CoachSection({ onOpenBooking }: CoachSectionProps) {
   return (
-    <section id="coach" className="py-12 sm:py-16 bg-slate-900 text-white border-t border-slate-800">
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row gap-6 sm:gap-10 items-center">
-          {/* Coach Avatar Emblem */}
-          <div className="shrink-0 text-center">
-            <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl sm:rounded-3xl bg-gradient-to-tr from-blue-700 via-indigo-600 to-blue-500 p-1 shadow-xl mx-auto mb-3">
-              <div className="w-full h-full rounded-[18px] sm:rounded-[22px] bg-slate-950 flex flex-col items-center justify-center text-white">
-                <span className="text-3xl sm:text-4xl font-extrabold tracking-tight text-blue-300">
-                  DG
-                </span>
-                <span className="text-[10px] uppercase font-bold tracking-widest text-slate-400 mt-0.5">
-                  Coach
-                </span>
+    <section id="coach" className="py-12 sm:py-20 bg-slate-900 text-white border-t border-slate-800 relative overflow-hidden">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="flex flex-col md:flex-row gap-8 sm:gap-12 items-center">
+          {/* Coach Portrait */}
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="shrink-0 flex flex-col items-center text-center"
+          >
+            <div className="relative w-56 h-56 sm:w-72 sm:h-72 rounded-3xl bg-gradient-to-tr from-blue-600 via-indigo-500 to-blue-400 p-1 shadow-2xl shadow-blue-950/60 mb-4">
+              <div className="relative w-full h-full rounded-[20px] overflow-hidden bg-slate-800">
+                <Image
+                  src="/WhatsApp%20Image%202026-12-08%20at%2011.55.56.jpeg"
+                  alt="Dhwanit Garg - Holistic Health Optimization Expert"
+                  fill
+                  className="object-cover object-top"
+                  sizes="(max-width: 640px) 224px, 288px"
+                  priority
+                />
               </div>
             </div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-medium">
-              <Award className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-blue-500/20 border border-blue-400/20 text-blue-300 text-xs font-medium">
+              <Award className="w-3.5 h-3.5 shrink-0" />
               <span>Founder, The Fitness Motivation Spot</span>
             </div>
-          </div>
+          </motion.div>
 
           {/* Coach Bio - Exact Copy */}
           <div className="flex-1 text-center md:text-left">
