@@ -17,6 +17,8 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
     name: "",
     email: "",
     phone: "",
+    city: "",
+    gender: "",
     profession: "Corporate Lawyer / Advocate",
     challenge: "Chronic stress & irregular routine",
     preferredTime: "Evening (6:00 PM - 9:00 PM)",
@@ -31,9 +33,15 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!formData.name.trim() || !formData.email.trim() || !formData.phone.trim()) {
+    if (
+      !formData.name.trim() ||
+      !formData.email.trim() ||
+      !formData.phone.trim() ||
+      !formData.city.trim() ||
+      !formData.gender.trim()
+    ) {
       setError("Please fill in all mandatory fields.");
       return;
     }
@@ -46,7 +54,26 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
       sessionStorage.setItem("dhwanit_consultation", JSON.stringify(formData));
     } catch (_) {}
 
-    // Give time for CRM lead tracker to capture submit event before navigating
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data?.error || "Failed to submit form. Please try again.");
+        setIsSubmitting(false);
+        return;
+      }
+    } catch (_) {
+      setError("Network error while submitting. Please try again.");
+      setIsSubmitting(false);
+      return;
+    }
+
+    // Brief pause to ensure CRM lead tracker finishes harvesting submit event
     setTimeout(() => {
       setIsSubmitting(false);
       onClose();
@@ -54,10 +81,12 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
         name: formData.name,
         email: formData.email,
         phone: formData.phone,
+        city: formData.city,
+        gender: formData.gender,
         profession: formData.profession,
       });
       router.push(`/thank-you?${params.toString()}`);
-    }, 450);
+    }, 300);
   };
 
   return (
@@ -155,6 +184,42 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
                     onChange={handleChange}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent text-sm sm:text-base bg-slate-50/50"
                   />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    City <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    name="city"
+                    required
+                    placeholder="e.g. Delhi, Mumbai"
+                    value={formData.city}
+                    onChange={handleChange}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent text-sm sm:text-base bg-slate-50/50"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    Gender <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    name="gender"
+                    required
+                    value={formData.gender}
+                    onChange={handleChange}
+                    className="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent text-sm sm:text-base bg-slate-50/50"
+                  >
+                    <option value="" disabled>Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Non-binary / Other">Non-binary / Other</option>
+                    <option value="Prefer not to say">Prefer not to say</option>
+                  </select>
                 </div>
               </div>
 
