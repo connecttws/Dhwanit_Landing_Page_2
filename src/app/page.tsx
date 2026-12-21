@@ -10,6 +10,7 @@ import HealSystemSection from "@/components/HealSystemSection";
 import TargetAudienceSection from "@/components/TargetAudienceSection";
 import Curriculum16WeeksSection from "@/components/Curriculum16WeeksSection";
 import CaseStudySection from "@/components/CaseStudySection";
+import TestimonialSection from "@/components/TestimonialSection";
 import LifeChangesSection from "@/components/LifeChangesSection";
 import CoachSection from "@/components/CoachSection";
 import FaqSection from "@/components/FaqSection";
@@ -40,6 +41,7 @@ export default function Home() {
       <TargetAudienceSection />
       <Curriculum16WeeksSection onOpenBooking={handleOpenBooking} />
       <CaseStudySection onOpenBooking={handleOpenBooking} />
+      <TestimonialSection onOpenBooking={handleOpenBooking} />
       <LifeChangesSection />
       <CoachSection onOpenBooking={handleOpenBooking} />
       <FaqSection onOpenBooking={handleOpenBooking} />

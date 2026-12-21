@@ -1,15 +1,50 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { CalendarCheck, Play, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { CalendarCheck, Sparkles } from "lucide-react";
 
 interface HeroSectionProps {
   onOpenBooking: () => void;
 }
 
+const WISTIA_MEDIA_ID = "dou4xm7yki";
+
 export default function HeroSection({ onOpenBooking }: HeroSectionProps) {
-  const [isPlaying, setIsPlaying] = useState(false);
+  const playerContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = playerContainerRef.current;
+    if (!container) return;
+
+    // Load Wistia player scripts once into document.head
+    if (!document.querySelector('script[src="https://fast.wistia.com/player.js"]')) {
+      const playerScript = document.createElement("script");
+      playerScript.src = "https://fast.wistia.com/player.js";
+      playerScript.async = true;
+      document.head.appendChild(playerScript);
+    }
+
+    const embedSrc = `https://fast.wistia.com/embed/${WISTIA_MEDIA_ID}.js`;
+    if (!document.querySelector(`script[src="${embedSrc}"]`)) {
+      const embedScript = document.createElement("script");
+      embedScript.src = embedSrc;
+      embedScript.async = true;
+      embedScript.type = "module";
+      document.head.appendChild(embedScript);
+    }
+
+    // Mount <wistia-player> only once on the client (avoids SSR hydration mismatch & StrictMode double-init)
+    if (!container.querySelector("wistia-player")) {
+      const playerEl = document.createElement("wistia-player");
+      playerEl.setAttribute("media-id", WISTIA_MEDIA_ID);
+      playerEl.setAttribute("aspect", "1.7777777777777777");
+      playerEl.style.display = "block";
+      playerEl.style.width = "100%";
+      playerEl.style.height = "100%";
+      container.appendChild(playerEl);
+    }
+  }, []);
 
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-blue-50/70 via-slate-50 to-white pt-20 pb-12 sm:pt-28 sm:pb-16">
@@ -36,37 +71,21 @@ export default function HeroSection({ onOpenBooking }: HeroSectionProps) {
 
           {/* (VSL Video) Container */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.97 }}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2, duration: 0.7 }}
-            className="mt-6 sm:mt-10 relative w-full max-w-3xl mx-auto aspect-video bg-slate-900 rounded-2xl sm:rounded-3xl shadow-xl overflow-hidden group border-2 sm:border-4 border-white shadow-blue-900/10"
+            className="mt-6 sm:mt-10 w-full max-w-3xl mx-auto p-1 sm:p-1.5 bg-white rounded-2xl sm:rounded-3xl shadow-xl shadow-blue-900/10 border border-slate-200/80"
           >
-            {!isPlaying ? (
-              <div
-                onClick={() => setIsPlaying(true)}
-                className="absolute inset-0 cursor-pointer flex flex-col items-center justify-center p-6 text-center select-none bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950"
-              >
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-blue-600 group-hover:bg-blue-500 text-white flex items-center justify-center shadow-lg shadow-blue-600/40 group-hover:scale-105 transition-all duration-300">
-                  <Play className="w-7 h-7 sm:w-8 sm:h-8 ml-1 fill-white" />
-                </div>
-                <div className="mt-3 text-white">
-                  <span className="inline-block px-3 py-0.5 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-xs font-semibold mb-1">
-                    VSL Video
-                  </span>
-                  <p className="text-xs sm:text-sm text-slate-300 font-medium">
-                    Watch short walkthrough by Dhwanit Garg
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <iframe
-                src="https://fast.wistia.net/embed/iframe/sppu5h7owc?seo=false&videoFoam=true&autoplay=1"
-                title="VSL Video — The H.E.A.L. Holistic Transformation System"
-                allow="autoplay; fullscreen"
-                allowFullScreen
-                className="absolute inset-0 w-full h-full border-0"
-              />
-            )}
+            <div
+              ref={playerContainerRef}
+              className="relative w-full aspect-video rounded-xl sm:rounded-2xl overflow-hidden bg-slate-950"
+              style={{
+                backgroundImage: `url('https://fast.wistia.com/embed/medias/${WISTIA_MEDIA_ID}/swatch')`,
+                backgroundPosition: "center",
+                backgroundSize: "cover",
+                backgroundRepeat: "no-repeat",
+              }}
+            />
           </motion.div>
 
           {/* Target Audience Pill & Subtext - Exact Copy */}

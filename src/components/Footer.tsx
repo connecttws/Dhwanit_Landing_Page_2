@@ -27,6 +27,7 @@ export default function Footer() {
             <a href="#heal-system" className="hover:text-white transition-colors">H.E.A.L. System</a>
             <a href="#curriculum" className="hover:text-white transition-colors">16-Week Program</a>
             <a href="#case-study" className="hover:text-white transition-colors">Case Study</a>
+            <a href="#testimonials" className="hover:text-white transition-colors">Testimonials</a>
             <a href="#coach" className="hover:text-white transition-colors">About Dhwanit</a>
             <a href="#faq" className="hover:text-white transition-colors">FAQ</a>
           </div>
