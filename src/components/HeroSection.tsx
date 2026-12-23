@@ -61,10 +61,10 @@ export default function HeroSection({ onOpenBooking }: HeroSectionProps) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.2] sm:leading-[1.18]">
-              You’ve built a successful career.{" "}
+            <h1 className="text-2xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-tight text-slate-900 leading-[1.22] sm:leading-[1.18]">
+              You&apos;ve built a successful career.{" "}
               <span className="block mt-1.5 sm:mt-2.5 bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 bg-clip-text text-transparent">
-                But stress is slowly taking control of your health.
+                But is the way you&apos;re coping with stress slowly taking control of your health?
               </span>
             </h1>
           </motion.div>

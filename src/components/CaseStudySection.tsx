@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { CalendarCheck } from "lucide-react";
 
@@ -30,11 +31,25 @@ export default function CaseStudySection({ onOpenBooking }: CaseStudySectionProp
           transition={{ duration: 0.5 }}
           className="bg-slate-50 border border-slate-200/90 rounded-2xl sm:rounded-3xl p-5 sm:p-7 max-w-3xl mx-auto shadow-xs"
         >
-          {/* Headline */}
-          <div className="border-b border-slate-200 pb-3.5 mb-5 text-center sm:text-left">
-            <h3 className="text-base sm:text-lg lg:text-xl font-bold text-slate-900 leading-snug">
-              Goura Das — From Stress-Driven Smoking → To Healthier Responses to Stress
-            </h3>
+          {/* Client Photo + Headline */}
+          <div className="border-b border-slate-200 pb-5 mb-5 flex flex-col sm:flex-row items-center gap-4 sm:gap-5 text-center sm:text-left">
+            <div className="relative w-28 h-36 sm:w-32 sm:h-40 shrink-0 rounded-2xl overflow-hidden border-2 border-white shadow-md bg-slate-200">
+              <Image
+                src="/WhatsApp%20Image%202026-12-23%20at%2010.23.36.jpeg"
+                alt="Goura Das - Client Transformation Story"
+                fill
+                className="object-cover object-top"
+                sizes="(max-width: 640px) 112px, 128px"
+              />
+            </div>
+            <div>
+              <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold uppercase tracking-wider mb-2">
+                Client Spotlight
+              </span>
+              <h3 className="text-base sm:text-lg lg:text-xl font-bold text-slate-900 leading-snug">
+                Goura Das — From Stress-Driven Smoking → To Healthier Responses to Stress
+              </h3>
+            </div>
           </div>
 
           <div className="space-y-3">
