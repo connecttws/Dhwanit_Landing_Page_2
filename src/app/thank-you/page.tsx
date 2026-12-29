@@ -7,10 +7,7 @@ import {
   CheckCircle2, 
   ArrowLeft, 
   CalendarCheck, 
-  MessageCircle, 
-  ShieldCheck, 
-  Clock, 
-  Activity 
+  MessageCircle 
 } from "lucide-react";
 import Link from "next/link";
 import Footer from "@/components/Footer";
@@ -43,12 +40,12 @@ function ThankYouContent() {
         <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-amber-100/30 rounded-full blur-3xl"></div>
       </div>
 
-      <div className="relative z-10 mx-auto max-w-3xl px-6 lg:px-8 w-full">
+      <div className="relative z-10 mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 w-full">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="bg-white/90 backdrop-blur-xl rounded-3xl p-8 sm:p-12 shadow-2xl border border-slate-200 text-center"
+          className="bg-white/90 backdrop-blur-xl rounded-3xl p-6 sm:p-12 shadow-2xl border border-slate-200 text-center"
         >
           {/* Animated Success Check */}
           <motion.div
@@ -69,7 +66,7 @@ function ThankYouContent() {
           </h1>
 
           <p className="text-base sm:text-lg text-blue-700 font-semibold mb-2">
-            Your complimentary health consultation request has been received.
+            Your complimentary health consultation and assessment have been received.
           </p>
 
           <p className="text-slate-600 text-sm sm:text-base max-w-lg mx-auto mb-8 leading-relaxed">

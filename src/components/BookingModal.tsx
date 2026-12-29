@@ -5,6 +5,21 @@ import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, CalendarCheck, ShieldCheck, Clock, CheckCircle2, MessageCircle } from "lucide-react";
 
+declare global {
+  interface Window {
+    TWSLeadTracker?: {
+      getContext?: () => {
+        leadId?: string | null;
+        name?: string | null;
+        email?: string | null;
+        phone?: string | null;
+      } | null;
+      buildContextUrl?: (targetUrl: string, overrideCtx?: unknown) => string;
+      propagateContext?: () => void;
+    };
+  }
+}
+
 interface BookingModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -13,6 +28,14 @@ interface BookingModalProps {
 export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
   const router = useRouter();
 
+  // Active 3-field Contact Information form state
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+  });
+
+  /* PREVIOUS FULL FORM STATE (uncomment if client wants the previous form back):
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -23,6 +46,7 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
     challenge: "Chronic stress & irregular routine",
     preferredTime: "Evening (6:00 PM - 9:00 PM)",
   });
+  */
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -33,6 +57,96 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
+  const getStoredLeadId = (): string | null => {
+    try {
+      const ctxLeadId = window.TWSLeadTracker?.getContext?.()?.leadId;
+      if (ctxLeadId) return String(ctxLeadId);
+    } catch (_) {}
+
+    try {
+      const raw = sessionStorage.getItem("tws_crm_lead_context");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.leadId) return String(parsed.leadId);
+      }
+    } catch (_) {}
+
+    return null;
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!formData.name.trim() || !formData.email.trim() || !formData.phone.trim()) {
+      setError("Please fill in all mandatory fields.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setError("");
+
+    let leadId: string | null = null;
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data?.error || "Failed to submit form. Please try again.");
+        setIsSubmitting(false);
+        return;
+      }
+
+      if (data?.leadId) {
+        leadId = String(data.leadId);
+      }
+    } catch (_) {
+      setError("Network error while submitting. Please try again.");
+      setIsSubmitting(false);
+      return;
+    }
+
+    if (!leadId) {
+      leadId = getStoredLeadId();
+    }
+
+    // Store in sessionStorage for Step 2 (/application) and Thank You page
+    try {
+      sessionStorage.setItem(
+        "dhwanit_consultation",
+        JSON.stringify({ ...formData, leadId })
+      );
+    } catch (_) {}
+
+    // Brief pause to ensure CRM lead tracker finishes harvesting submit event
+    setTimeout(() => {
+      const finalLeadId = leadId || getStoredLeadId();
+      if (finalLeadId && finalLeadId !== leadId) {
+        try {
+          sessionStorage.setItem(
+            "dhwanit_consultation",
+            JSON.stringify({ ...formData, leadId: finalLeadId })
+          );
+        } catch (_) {}
+      }
+
+      setIsSubmitting(false);
+      onClose();
+      const params = new URLSearchParams();
+      if (finalLeadId) {
+        params.set("lead_id", finalLeadId);
+      }
+      params.set("name", formData.name.trim());
+      params.set("email", formData.email.trim());
+      params.set("phone", formData.phone.trim());
+      router.push(`/application?${params.toString()}`);
+    }, 450);
+  };
+
+  /* PREVIOUS FULL FORM SUBMIT HANDLER (uncomment if restoring previous form):
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (
@@ -49,7 +163,6 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
     setIsSubmitting(true);
     setError("");
 
-    // Store in sessionStorage for Thank You page
     try {
       sessionStorage.setItem("dhwanit_consultation", JSON.stringify(formData));
     } catch (_) {}
@@ -73,7 +186,6 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
       return;
     }
 
-    // Brief pause to ensure CRM lead tracker finishes harvesting submit event
     setTimeout(() => {
       setIsSubmitting(false);
       onClose();
@@ -88,6 +200,7 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
       router.push(`/thank-you?${params.toString()}`);
     }, 300);
   };
+  */
 
   return (
     <AnimatePresence>
@@ -132,7 +245,105 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
               </p>
             </div>
 
-            {/* Form */}
+            {/* Active Form: Contact Information */}
+            <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-3.5 sm:space-y-4 overflow-y-auto">
+              {error && (
+                <div className="p-2.5 text-xs bg-red-50 border border-red-200 text-red-600 rounded-xl">
+                  {error}
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                  Full Name <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="name"
+                  required
+                  placeholder="Enter your full name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent text-sm sm:text-base bg-slate-50/50"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                  Email Address <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  placeholder="name@example.com"
+                  value={formData.email}
+                  onChange={handleChange}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent text-sm sm:text-base bg-slate-50/50"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                  WhatsApp Number <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="tel"
+                  name="phone"
+                  required
+                  placeholder="+91 98765 43210"
+                  value={formData.phone}
+                  onChange={handleChange}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent text-sm sm:text-base bg-slate-50/50"
+                />
+              </div>
+
+              {/* Guarantees / Trust */}
+              <div className="pt-1 flex items-center justify-between text-[11px] sm:text-xs text-slate-500 font-medium">
+                <span className="flex items-center gap-1">
+                  <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
+                  100% Confidential
+                </span>
+                <span className="flex items-center gap-1">
+                  <Clock className="w-3.5 h-3.5 text-blue-600" />
+                  30–45 Mins Call
+                </span>
+                <span className="flex items-center gap-1">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-blue-600" />
+                  Zero Pressure
+                </span>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full mt-1.5 py-3 sm:py-3.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-base shadow-md shadow-blue-600/30 hover:shadow-blue-600/40 transition-all hover:-translate-y-0.5 disabled:opacity-70 flex items-center justify-center gap-2 cursor-pointer"
+              >
+                {isSubmitting ? (
+                  <span>Reserving Your Call...</span>
+                ) : (
+                  <>
+                    <CalendarCheck className="w-4 h-4 sm:w-5 sm:h-5" />
+                    <span>Confirm Free Consultation</span>
+                  </>
+                )}
+              </button>
+
+              <div className="text-center pt-0.5">
+                <a
+                  href="https://wa.me/919999999999?text=Hi%20Dhwanit,%20I%20would%20like%20to%20book%20my%20complimentary%20health%20consultation"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-emerald-600 font-medium transition-colors"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 text-emerald-500" />
+                  <span>Prefer WhatsApp instead? Click to chat directly</span>
+                </a>
+              </div>
+            </form>
+
+            {/*
+            PREVIOUS FULL FORM (uncomment this <form> block and comment the active <form> above if restoring):
             <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-3 sm:space-y-3.5 overflow-y-auto">
               {error && (
                 <div className="p-2.5 text-xs bg-red-50 border border-red-200 text-red-600 rounded-xl">
@@ -278,7 +489,6 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
                 </select>
               </div>
 
-              {/* Guarantees / Trust */}
               <div className="pt-1 flex items-center justify-between text-[11px] sm:text-xs text-slate-500 font-medium">
                 <span className="flex items-center gap-1">
                   <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
@@ -321,6 +531,7 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
                 </a>
               </div>
             </form>
+            */}
           </motion.div>
         </div>
       )}

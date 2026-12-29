@@ -66,7 +66,12 @@ export default function RootLayout({
         <MetaPixelTracker />
         {children}
         <Script
-          src="/crm-lead-tracker.js"
+          src={process.env.NEXT_PUBLIC_CRM_SCRIPT_URL || "/crm-lead-tracker.js"}
+          data-crm-key="bcl_pub_holistic-health-optimization-90d758-hq_new-testing-139005"
+          data-api-url={
+            process.env.NEXT_PUBLIC_CRM_API_URL ||
+            "https://dev-tws-crm-system.vercel.app/api/public/leads"
+          }
           strategy="afterInteractive"
         />
       </body>
