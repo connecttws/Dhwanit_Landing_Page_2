@@ -1,5 +1,43 @@
 "use client";
 
+import { useEffect, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+
+function ApplicationRedirectView() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const query = searchParams.toString();
+    router.replace(query ? `/thank-you?${query}` : "/thank-you");
+  }, [router, searchParams]);
+
+  return (
+    <main className="w-full h-[100dvh] flex items-center justify-center bg-[#f8fafc] text-slate-600 text-sm font-medium">
+      Redirecting to confirmation...
+    </main>
+  );
+}
+
+export default function ApplicationPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="w-full h-[100dvh] flex items-center justify-center bg-[#f8fafc] text-slate-600 text-sm font-medium">
+          Redirecting...
+        </main>
+      }
+    >
+      <ApplicationRedirectView />
+    </Suspense>
+  );
+}
+
+/*
+TWS FORM SYSTEM EMBED (commented out for future use — restore this implementation and remove the redirect above when re-enabling Step 2 Form System):
+
+"use client";
+
 import { useEffect, useMemo, useRef, useState, Suspense, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
@@ -127,8 +165,6 @@ function ApplicationFormView() {
         return;
       }
 
-      // If TWS Forms itself is configured to redirect to a custom URL, let it handle navigation;
-      // otherwise navigate to our Thank You page after the question form is submitted.
       if (event.data.redirectUrl) {
         return;
       }
@@ -183,3 +219,4 @@ export default function ApplicationPage() {
     </Suspense>
   );
 }
+*/

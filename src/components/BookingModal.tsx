@@ -28,14 +28,7 @@ interface BookingModalProps {
 export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
   const router = useRouter();
 
-  // Active 3-field Contact Information form state
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-  });
-
-  /* PREVIOUS FULL FORM STATE (uncomment if client wants the previous form back):
+  // Active Previous Full Form State (restored)
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -45,6 +38,13 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
     profession: "Corporate Lawyer / Advocate",
     challenge: "Chronic stress & irregular routine",
     preferredTime: "Evening (6:00 PM - 9:00 PM)",
+  });
+
+  /* NEW 3-FIELD FORM STATE FOR FUTURE TWS FORM SYSTEM FLOW (commented out):
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
   });
   */
 
@@ -74,6 +74,89 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
     return null;
   };
 
+  // Active Previous Full Form Submit Handler -> sends to Google Sheets + CRM -> redirects to /thank-you
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (
+      !formData.name.trim() ||
+      !formData.email.trim() ||
+      !formData.phone.trim() ||
+      !formData.city.trim() ||
+      !formData.gender.trim()
+    ) {
+      setError("Please fill in all mandatory fields.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setError("");
+
+    let leadId: string | null = null;
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data?.error || "Failed to submit form. Please try again.");
+        setIsSubmitting(false);
+        return;
+      }
+
+      if (data?.leadId) {
+        leadId = String(data.leadId);
+      }
+    } catch (_) {
+      setError("Network error while submitting. Please try again.");
+      setIsSubmitting(false);
+      return;
+    }
+
+    if (!leadId) {
+      leadId = getStoredLeadId();
+    }
+
+    // Store in sessionStorage for Thank You page
+    try {
+      sessionStorage.setItem(
+        "dhwanit_consultation",
+        JSON.stringify({ ...formData, leadId })
+      );
+    } catch (_) {}
+
+    // Brief pause to ensure CRM lead tracker finishes harvesting submit event
+    setTimeout(() => {
+      const finalLeadId = leadId || getStoredLeadId();
+      if (finalLeadId && finalLeadId !== leadId) {
+        try {
+          sessionStorage.setItem(
+            "dhwanit_consultation",
+            JSON.stringify({ ...formData, leadId: finalLeadId })
+          );
+        } catch (_) {}
+      }
+
+      setIsSubmitting(false);
+      onClose();
+      const params = new URLSearchParams();
+      if (finalLeadId) {
+        params.set("lead_id", finalLeadId);
+      }
+      params.set("name", formData.name.trim());
+      params.set("email", formData.email.trim());
+      params.set("phone", formData.phone.trim());
+      params.set("city", formData.city.trim());
+      params.set("gender", formData.gender.trim());
+      params.set("profession", formData.profession);
+      router.push(`/thank-you?${params.toString()}`);
+    }, 450);
+  };
+
+  /* NEW 3-FIELD FORM SUBMIT HANDLER -> /application (commented out for future Form System use):
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.email.trim() || !formData.phone.trim()) {
@@ -113,7 +196,6 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
       leadId = getStoredLeadId();
     }
 
-    // Store in sessionStorage for Step 2 (/application) and Thank You page
     try {
       sessionStorage.setItem(
         "dhwanit_consultation",
@@ -121,7 +203,6 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
       );
     } catch (_) {}
 
-    // Brief pause to ensure CRM lead tracker finishes harvesting submit event
     setTimeout(() => {
       const finalLeadId = leadId || getStoredLeadId();
       if (finalLeadId && finalLeadId !== leadId) {
@@ -144,61 +225,6 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
       params.set("phone", formData.phone.trim());
       router.push(`/application?${params.toString()}`);
     }, 450);
-  };
-
-  /* PREVIOUS FULL FORM SUBMIT HANDLER (uncomment if restoring previous form):
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (
-      !formData.name.trim() ||
-      !formData.email.trim() ||
-      !formData.phone.trim() ||
-      !formData.city.trim() ||
-      !formData.gender.trim()
-    ) {
-      setError("Please fill in all mandatory fields.");
-      return;
-    }
-
-    setIsSubmitting(true);
-    setError("");
-
-    try {
-      sessionStorage.setItem("dhwanit_consultation", JSON.stringify(formData));
-    } catch (_) {}
-
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data?.error || "Failed to submit form. Please try again.");
-        setIsSubmitting(false);
-        return;
-      }
-    } catch (_) {
-      setError("Network error while submitting. Please try again.");
-      setIsSubmitting(false);
-      return;
-    }
-
-    setTimeout(() => {
-      setIsSubmitting(false);
-      onClose();
-      const params = new URLSearchParams({
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone,
-        city: formData.city,
-        gender: formData.gender,
-        profession: formData.profession,
-      });
-      router.push(`/thank-you?${params.toString()}`);
-    }, 300);
   };
   */
 
@@ -245,105 +271,7 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
               </p>
             </div>
 
-            {/* Active Form: Contact Information */}
-            <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-3.5 sm:space-y-4 overflow-y-auto">
-              {error && (
-                <div className="p-2.5 text-xs bg-red-50 border border-red-200 text-red-600 rounded-xl">
-                  {error}
-                </div>
-              )}
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Full Name <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="name"
-                  required
-                  placeholder="Enter your full name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent text-sm sm:text-base bg-slate-50/50"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Email Address <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="email"
-                  name="email"
-                  required
-                  placeholder="name@example.com"
-                  value={formData.email}
-                  onChange={handleChange}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent text-sm sm:text-base bg-slate-50/50"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  WhatsApp Number <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="tel"
-                  name="phone"
-                  required
-                  placeholder="+91 98765 43210"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent text-sm sm:text-base bg-slate-50/50"
-                />
-              </div>
-
-              {/* Guarantees / Trust */}
-              <div className="pt-1 flex items-center justify-between text-[11px] sm:text-xs text-slate-500 font-medium">
-                <span className="flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
-                  100% Confidential
-                </span>
-                <span className="flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5 text-blue-600" />
-                  30–45 Mins Call
-                </span>
-                <span className="flex items-center gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-blue-600" />
-                  Zero Pressure
-                </span>
-              </div>
-
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full mt-1.5 py-3 sm:py-3.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-base shadow-md shadow-blue-600/30 hover:shadow-blue-600/40 transition-all hover:-translate-y-0.5 disabled:opacity-70 flex items-center justify-center gap-2 cursor-pointer"
-              >
-                {isSubmitting ? (
-                  <span>Reserving Your Call...</span>
-                ) : (
-                  <>
-                    <CalendarCheck className="w-4 h-4 sm:w-5 sm:h-5" />
-                    <span>Confirm Free Consultation</span>
-                  </>
-                )}
-              </button>
-
-              <div className="text-center pt-0.5">
-                <a
-                  href="https://wa.me/919999999999?text=Hi%20Dhwanit,%20I%20would%20like%20to%20book%20my%20complimentary%20health%20consultation"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-emerald-600 font-medium transition-colors"
-                >
-                  <MessageCircle className="w-3.5 h-3.5 text-emerald-500" />
-                  <span>Prefer WhatsApp instead? Click to chat directly</span>
-                </a>
-              </div>
-            </form>
-
-            {/*
-            PREVIOUS FULL FORM (uncomment this <form> block and comment the active <form> above if restoring):
+            {/* Active Previous Full Form */}
             <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-3 sm:space-y-3.5 overflow-y-auto">
               {error && (
                 <div className="p-2.5 text-xs bg-red-50 border border-red-200 text-red-600 rounded-xl">
@@ -487,6 +415,104 @@ export default function BookingModal({ isOpen, onClose }: BookingModalProps) {
                   <option value="Weight gain & worsening blood reports">Weight gain & worsening health markers</option>
                   <option value="Low daytime energy & burnout">Midday exhaustion & burnout</option>
                 </select>
+              </div>
+
+              {/* Guarantees / Trust */}
+              <div className="pt-1 flex items-center justify-between text-[11px] sm:text-xs text-slate-500 font-medium">
+                <span className="flex items-center gap-1">
+                  <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
+                  100% Confidential
+                </span>
+                <span className="flex items-center gap-1">
+                  <Clock className="w-3.5 h-3.5 text-blue-600" />
+                  30–45 Mins Call
+                </span>
+                <span className="flex items-center gap-1">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-blue-600" />
+                  Zero Pressure
+                </span>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full mt-1.5 py-3 sm:py-3.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-base shadow-md shadow-blue-600/30 hover:shadow-blue-600/40 transition-all hover:-translate-y-0.5 disabled:opacity-70 flex items-center justify-center gap-2 cursor-pointer"
+              >
+                {isSubmitting ? (
+                  <span>Reserving Your Call...</span>
+                ) : (
+                  <>
+                    <CalendarCheck className="w-4 h-4 sm:w-5 sm:h-5" />
+                    <span>Confirm Free Consultation</span>
+                  </>
+                )}
+              </button>
+
+              <div className="text-center pt-0.5">
+                <a
+                  href="https://wa.me/919999999999?text=Hi%20Dhwanit,%20I%20would%20like%20to%20book%20my%20complimentary%20health%20consultation"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-emerald-600 font-medium transition-colors"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 text-emerald-500" />
+                  <span>Prefer WhatsApp instead? Click to chat directly</span>
+                </a>
+              </div>
+            </form>
+
+            {/*
+            NEW 3-FIELD FORM FOR FUTURE FORM SYSTEM FLOW (commented out — swap with active <form> above if needed):
+            <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-3.5 sm:space-y-4 overflow-y-auto">
+              {error && (
+                <div className="p-2.5 text-xs bg-red-50 border border-red-200 text-red-600 rounded-xl">
+                  {error}
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                  Full Name <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="name"
+                  required
+                  placeholder="Enter your full name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent text-sm sm:text-base bg-slate-50/50"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                  Email Address <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  placeholder="name@example.com"
+                  value={formData.email}
+                  onChange={handleChange}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent text-sm sm:text-base bg-slate-50/50"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                  WhatsApp Number <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="tel"
+                  name="phone"
+                  required
+                  placeholder="+91 98765 43210"
+                  value={formData.phone}
+                  onChange={handleChange}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent text-sm sm:text-base bg-slate-50/50"
+                />
               </div>
 
               <div className="pt-1 flex items-center justify-between text-[11px] sm:text-xs text-slate-500 font-medium">

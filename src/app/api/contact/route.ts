@@ -1,6 +1,7 @@
 import { google } from "googleapis";
 import { NextResponse } from "next/server";
 
+/* CRM Forwarding Config (commented out while updating CRM tracker):
 const CRM_KEY =
   process.env.CRM_LANDING_PAGE_KEY ||
   "bcl_pub_holistic-health-optimization-90d758-hq_new-testing-139005";
@@ -8,6 +9,7 @@ const CRM_API_URL =
   process.env.CRM_API_URL ||
   process.env.NEXT_PUBLIC_CRM_API_URL ||
   "https://dev-tws-crm-system.vercel.app/api/public/leads";
+*/
 
 export async function POST(request: Request) {
   try {
@@ -25,16 +27,17 @@ export async function POST(request: Request) {
       challenge,
     } = body;
 
-    if (!name?.trim() || !email?.trim() || !phone?.trim()) {
-      return NextResponse.json(
-        { error: "Full Name, Email Address, and WhatsApp Number are required." },
-        { status: 400 }
-      );
-    }
-    /* Previous full-form validation (uncomment if restoring full form):
+    // Active Previous Full-Form Validation (restored)
     if (!name?.trim() || !email?.trim() || !phone?.trim() || !city?.trim() || !gender?.trim()) {
       return NextResponse.json(
         { error: "Name, email, phone, city, and gender are required." },
+        { status: 400 }
+      );
+    }
+    /* New 3-field form validation (uncomment if switching back to 3-field form + TWS Form System):
+    if (!name?.trim() || !email?.trim() || !phone?.trim()) {
+      return NextResponse.json(
+        { error: "Full Name, Email Address, and WhatsApp Number are required." },
         { status: 400 }
       );
     }
@@ -98,7 +101,7 @@ export async function POST(request: Request) {
       return { connected: true };
     };
 
-    // 3. Server-side CRM forwarding (parallel backup to client tracker)
+    /* 3. Server-side CRM forwarding (commented out while updating CRM tracker):
     const forwardToCRM = async (): Promise<{
       forwarded: boolean;
       status?: number;
@@ -165,10 +168,7 @@ export async function POST(request: Request) {
       );
     }
 
-    if (
-      sheetResult.status === "rejected" &&
-      !crmOk
-    ) {
+    if (sheetResult.status === "rejected" && !crmOk) {
       return NextResponse.json(
         { error: "Failed to submit form. Please try again later." },
         { status: 500 }
@@ -182,6 +182,17 @@ export async function POST(request: Request) {
         crmForwarded: crmOk,
         crmStatus,
         leadId,
+      },
+      { status: 200 }
+    );
+    */
+
+    const sheetResult = await saveToGoogleSheets();
+
+    return NextResponse.json(
+      {
+        success: true,
+        sheetConnected: sheetResult.connected,
       },
       { status: 200 }
     );

@@ -65,6 +65,7 @@ export default function RootLayout({
         </noscript>
         <MetaPixelTracker />
         {children}
+        {/* CRM Lead Tracker (commented out while updating CRM script/key):
         <Script
           src={process.env.NEXT_PUBLIC_CRM_SCRIPT_URL || "/crm-lead-tracker.js"}
           data-crm-key="bcl_pub_holistic-health-optimization-90d758-hq_new-testing-139005"
@@ -74,6 +75,7 @@ export default function RootLayout({
           }
           strategy="afterInteractive"
         />
+        */}
       </body>
     </html>
   );
