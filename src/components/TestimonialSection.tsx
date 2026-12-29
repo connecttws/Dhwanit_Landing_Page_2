@@ -21,12 +21,18 @@ const testimonials = [
     client: "Srishti Safaya",
     subtitle: "4-Month Holistic Program",
   },
+  {
+    src: "/WhatsApp%20Image%202026-12-28%20at%2011.53.25.jpeg",
+    alt: "Client testimonial from Nisha on guided yoga and posture coaching",
+    client: "Nisha",
+    subtitle: "Guided Yoga & Posture Coaching",
+  },
 ];
 
 export default function TestimonialSection({ onOpenBooking }: TestimonialSectionProps) {
   return (
     <section id="testimonials" className="py-12 sm:py-16 bg-[#f8fafc] border-t border-slate-200 overflow-hidden">
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold uppercase tracking-wider mb-2.5">
@@ -42,8 +48,8 @@ export default function TestimonialSection({ onOpenBooking }: TestimonialSection
           </p>
         </div>
 
-        {/* Uniform 2-Column Testimonial Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-[620px] mx-auto">
+        {/* Uniform 3-Column Testimonial Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-[960px] mx-auto">
           {testimonials.map((item, index) => (
             <motion.div
               key={item.src}
